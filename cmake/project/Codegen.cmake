@@ -65,8 +65,11 @@ list(FILTER ENUM_CODEGEN_INPUTS EXCLUDE REGEX "^${CMAKE_SOURCE_DIR}/data/zones/"
 # The headers it writes depend on what the YAML declares, so the stamp stands in for them.
 # Targets that include them depend on enum_codegen.
 set(ENUM_CODEGEN_STAMP ${CMAKE_BINARY_DIR}/generated/.enum_codegen.stamp)
+# The Lua enums are written to the source tree, not the build dir. Listing one of them as an output
+# makes a reused build dir with a fresh source tree (a Docker build cache, say) regenerate them.
+set(ENUM_CODEGEN_LUA_SENTINEL ${CMAKE_SOURCE_DIR}/scripts/enum/allegiance.codegen.lua)
 add_custom_command(
-    OUTPUT ${ENUM_CODEGEN_STAMP}
+    OUTPUT ${ENUM_CODEGEN_STAMP} ${ENUM_CODEGEN_LUA_SENTINEL}
     COMMAND ${Python_EXECUTABLE} -m tools.codegen ${CMAKE_BINARY_DIR}
     DEPENDS ${ENUM_CODEGEN_INPUTS}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
