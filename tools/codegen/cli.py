@@ -33,13 +33,16 @@ def main():
     build_root = Path(args.build_dir)
     schemas_dir = ROOT / "data" / "schemas"
     stamp = build_root / "generated" / ".enum_codegen.stamp"
-    if not enum_inputs_newer_than(stamp):
+    lua_out_dir = ROOT / "scripts" / "enum"
+    # The stamp lives in the build dir but the Lua output lives in the source tree. A reused build
+    # dir (a Docker cache mount, say) with a fresh checkout has the stamp and no Lua, so check both.
+    lua_present = any(lua_out_dir.glob("*.codegen.lua"))
+    if lua_present and not enum_inputs_newer_than(stamp):
         if args.validate:
             validate_data_yamls(schemas_dir)
         return
 
     out_dir = build_root / "generated" / "data" / "enums"
-    lua_out_dir = ROOT / "scripts" / "enum"
     for directory in (out_dir, lua_out_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
