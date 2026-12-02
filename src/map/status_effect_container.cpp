@@ -31,6 +31,7 @@ When a status effect is gained twice on a player. It can do one or more of the f
 
 #include "common/logging.h"
 
+#include "common/settings.h"
 #include "common/timer.h"
 #include "data/datasets/status_effects/dataset.h"
 #include "data/enums/weather.h"
@@ -2037,6 +2038,19 @@ void CStatusEffectContainer::TickRegen(timer::time_point tick)
         if (PChar != nullptr && PChar->m_PMonstrosity != nullptr)
         {
             monstrosity::ApplyIdleRegen(PChar);
+        }
+        else if (PChar != nullptr)
+        {
+            // Out of combat recovery, a percent of max HP/MP per tick. Same idle test as Monstrosity.
+            const auto idleRegenPercent = settings::get<uint8>("map.IDLE_REGEN_PERCENT");
+            if (idleRegenPercent > 0 &&
+                !PChar->PAI->IsEngaged() &&
+                !PChar->PNotorietyContainer->hasEnmity() &&
+                PChar->getMod(xi::Mod::REGEN_DOWN) == 0)
+            {
+                PChar->addHP(PChar->GetMaxHP() * idleRegenPercent / 100);
+                PChar->addMP(PChar->GetMaxMP() * idleRegenPercent / 100);
+            }
         }
 
         if (poison)

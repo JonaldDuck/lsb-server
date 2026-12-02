@@ -206,6 +206,15 @@ xi.settings.map =
     -- Maximum spell recast reduction percentage. Current retail is 80. Older eras used 50.
     SPELL_RECAST_REDUCTION_CAP = 80,
 
+    -- Player cast time soft cap in milliseconds. Cast time past the cap is multiplied by
+    -- SPELL_CAST_OVER_SOFTCAP_MULTIPLIER (0.0 to 1.0). 0 disables the soft cap (retail).
+    SPELL_CAST_SOFTCAP_MS              = 0,
+    SPELL_CAST_OVER_SOFTCAP_MULTIPLIER = 1.0,
+
+    -- Out of combat recovery: percent of max HP and MP restored every regen tick (3 seconds)
+    -- while a player is not engaged and nothing has enmity on them. 0 disables it (retail).
+    IDLE_REGEN_PERCENT = 0,
+
     -- Enable/disable shared blood pact timer
     BLOOD_PACT_SHARED_TIMER = false,
 

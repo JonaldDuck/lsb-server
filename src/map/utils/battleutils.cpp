@@ -5594,7 +5594,19 @@ auto CalculateSpellCastTime(CBattleEntity* PEntity, CMagicState* PMagicState) ->
 
     float sumFastCast = std::clamp<float>((float)(fastCast + uncappedFastCast + inspirationFastCast), -100.0f, 100.0f);
 
-    return std::chrono::floor<std::chrono::milliseconds>(cast * ((100.0f - sumFastCast) / 100.0f));
+    const auto finalCast = std::chrono::floor<std::chrono::milliseconds>(cast * ((100.0f - sumFastCast) / 100.0f));
+
+    // Soft cap for player cast times: time past the cap is scaled down, so long spells get much
+    // faster while short ones are untouched. A cap of 0 keeps retail behaviour.
+    const auto softcap = std::chrono::milliseconds(settings::get<uint16>("map.SPELL_CAST_SOFTCAP_MS"));
+    if (softcap == 0ms || dynamic_cast<CCharEntity*>(PEntity) == nullptr || finalCast <= softcap)
+    {
+        return finalCast;
+    }
+
+    const auto overMultiplier = std::clamp<float>(settings::get<float>("map.SPELL_CAST_OVER_SOFTCAP_MULTIPLIER"), 0.0f, 1.0f);
+
+    return softcap + std::chrono::floor<std::chrono::milliseconds>((finalCast - softcap) * overMultiplier);
 }
 
 auto CalculateSpellCost(CBattleEntity* PEntity, CSpell* PSpell) -> uint16
