@@ -26,9 +26,11 @@
 #include "utils.h"
 
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <variant>
 
 namespace settings
@@ -116,13 +118,22 @@ namespace
 
 // We need this to figure out which environment variables are numbers
 // so we can pass them to the lua settings properly typed.
+// Accepts anything that parses fully as a number, including decimals and negatives ("0.5", "-1").
+// Checking for digits only made env vars like XI_MAP_ABILITY_RECAST_MULTIPLIER=0.5 land as strings,
+// which then read back as 1.0 (a truthy string) from settings::get<float>.
 auto isNumber(const std::string& stringValue) -> bool
 {
-    return std::ranges::all_of(stringValue,
-                               [](const char c)
-                               {
-                                   return std::isdigit(c) != 0;
-                               });
+    if (stringValue.empty())
+    {
+        return false;
+    }
+
+    double      value = 0.0;
+    const auto* end   = stringValue.data() + stringValue.size();
+
+    const auto [ptr, ec] = std::from_chars(stringValue.data(), end, value);
+
+    return ec == std::errc{} && ptr == end;
 }
 
 } // namespace
