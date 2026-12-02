@@ -5609,6 +5609,20 @@ auto CalculateSpellCastTime(CBattleEntity* PEntity, CMagicState* PMagicState) ->
     return softcap + std::chrono::floor<std::chrono::milliseconds>((finalCast - softcap) * overMultiplier);
 }
 
+// The time a player is locked out of acting after an ability, spell or weapon skill resolves.
+// map.PLAYER_ACTION_LOCK_MULTIPLIER scales it; 1.0 keeps retail timing. Mobs are unaffected.
+auto ScalePlayerActionLock(const CBattleEntity* PEntity, const timer::duration lock) -> timer::duration
+{
+    if (dynamic_cast<const CCharEntity*>(PEntity) == nullptr)
+    {
+        return lock;
+    }
+
+    const auto multiplier = std::clamp<float>(settings::get<float>("map.PLAYER_ACTION_LOCK_MULTIPLIER"), 0.0f, 1.0f);
+
+    return std::chrono::floor<std::chrono::milliseconds>(lock * multiplier);
+}
+
 auto CalculateSpellCost(CBattleEntity* PEntity, CSpell* PSpell) -> uint16
 {
     if (PSpell == nullptr)

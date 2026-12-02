@@ -571,6 +571,14 @@ auto CBattleEntity::GetWeaponDelay(bool tp) -> uint32
 
         // Clamp
         finalDelay = std::clamp<uint32>(finalDelay, minDelay, maxDelay);
+
+        // Player attack speed (not TP gain, which keeps using the unscaled delay). 1.0 is retail.
+        if (!tp && dynamic_cast<const CCharEntity*>(this) != nullptr)
+        {
+            const auto multiplier = std::clamp<float>(settings::get<float>("map.PLAYER_ATTACK_DELAY_MULTIPLIER"), 0.2f, 2.0f);
+
+            finalDelay = static_cast<uint32>(finalDelay * multiplier);
+        }
     }
 
     return finalDelay;

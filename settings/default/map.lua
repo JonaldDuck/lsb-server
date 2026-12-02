@@ -215,6 +215,13 @@ xi.settings.map =
     -- while a player is not engaged and nothing has enmity on them. 0 disables it (retail).
     IDLE_REGEN_PERCENT = 0,
 
+    -- Player action lock: how long a player can't act after an ability, spell or weapon skill
+    -- resolves, as a multiplier of the retail animation lock (0.0 to 1.0). Mobs are unaffected.
+    PLAYER_ACTION_LOCK_MULTIPLIER = 1.0,
+
+    -- Player auto-attack delay multiplier (0.2 to 2.0). Lower attacks faster. TP per hit is unchanged.
+    PLAYER_ATTACK_DELAY_MULTIPLIER = 1.0,
+
     -- Enable/disable shared blood pact timer
     BLOOD_PACT_SHARED_TIMER = false,
 

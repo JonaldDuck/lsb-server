@@ -255,6 +255,7 @@ void AddTraits(CBattleEntity* PEntity, TraitList_t* TraitList, uint8 level);
 auto HasClaim(CBattleEntity* PEntity, CBattleEntity* PTarget) -> bool;
 
 auto CalculateSpellCastTime(CBattleEntity*, CMagicState*) -> timer::duration;
+auto ScalePlayerActionLock(const CBattleEntity* PEntity, timer::duration lock) -> timer::duration;
 auto CalculateSpellCost(CBattleEntity*, CSpell*) -> uint16;
 auto CalculateSpellRecastTime(CBattleEntity*, CSpell*) -> timer::duration;
 auto CanAffordSpell(CBattleEntity* PEntity, CSpell* PSpell, uint8 flags = 0) -> bool;

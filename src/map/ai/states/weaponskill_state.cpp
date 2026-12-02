@@ -188,7 +188,7 @@ auto CWeaponSkillState::Update(const timer::time_point tick) -> bool
             // There used to be specific handling here for the Weaponskill interrupt, but it was assumed and should not be reintroduced without a test and a proper capture.
         }
 
-        const auto delay = m_PSkill->getAnimationTime(); // TODO: Is delay time a fixed number if the weaponskill is used out of range?
+        const auto delay = battleutils::ScalePlayerActionLock(m_PEntity, m_PSkill->getAnimationTime()); // TODO: Is delay time a fixed number if the weaponskill is used out of range?
         m_finishTime     = tick + delay;
         Complete();
     }

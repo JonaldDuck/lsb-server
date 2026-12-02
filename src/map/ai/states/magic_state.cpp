@@ -328,7 +328,7 @@ auto CMagicState::Update(timer::time_point tick) -> bool
 
         Complete();
     }
-    else if (IsCompleted() && tick > GetEntryTime() + m_castTime + m_PSpell->getAnimationTime())
+    else if (IsCompleted() && tick > GetEntryTime() + m_castTime + battleutils::ScalePlayerActionLock(m_PEntity, m_PSpell->getAnimationTime()))
     {
         if (auto* PChar = dynamic_cast<CCharEntity*>(m_PEntity))
         {

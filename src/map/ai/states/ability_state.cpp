@@ -230,7 +230,7 @@ auto CAbilityState::Update(const timer::time_point tick) -> bool
         Complete();
     }
 
-    if (IsCompleted() && tick > GetEntryTime() + m_castTime + m_PAbility->getAnimationTime())
+    if (IsCompleted() && tick > GetEntryTime() + m_castTime + battleutils::ScalePlayerActionLock(m_PEntity, m_PAbility->getAnimationTime()))
     {
         if (auto* PChar = dynamic_cast<CCharEntity*>(m_PEntity))
         {
